@@ -154,6 +154,7 @@ public:
 
   void addUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing);
   void removeUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing);
+  void setFilterUnitsByOutputPaths(bool filter);
 
   void purgeStaleData();
 
@@ -337,6 +338,10 @@ void IndexSystemImpl::unregisterMainFiles(ArrayRef<StringRef> filePaths, StringR
 void IndexSystemImpl::addUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing) {
   VisibilityChecker->addUnitOutFilePaths(filePaths);
   IndexStore->addUnitOutFilePaths(filePaths, waitForProcessing);
+}
+
+void IndexSystemImpl::setFilterUnitsByOutputPaths(bool filter) {
+  VisibilityChecker->setFilterUnitsByOutputPaths(filter);
 }
 
 void IndexSystemImpl::removeUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing) {
@@ -744,6 +749,10 @@ void IndexSystem::addUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitFo
 
 void IndexSystem::removeUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing) {
   return IMPL->removeUnitOutFilePaths(filePaths, waitForProcessing);
+}
+
+void IndexSystem::setFilterUnitsByOutputPaths(bool filter) {
+  return IMPL->setFilterUnitsByOutputPaths(filter);
 }
 
 void IndexSystem::purgeStaleData() {

@@ -83,6 +83,14 @@ void FileVisibilityChecker::removeUnitOutFilePaths(ArrayRef<StringRef> filePaths
   UnitVisibilityCache.clear();
 }
 
+void FileVisibilityChecker::setFilterUnitsByOutputPaths(bool filter) {
+  sys::ScopedLock L(VisibleCacheMtx);
+  if (FilterUnitsByOutputPaths == filter)
+    return;
+  FilterUnitsByOutputPaths = filter;
+  UnitVisibilityCache.clear();
+}
+
 bool FileVisibilityChecker::isUnitVisible(const db::UnitInfo &unitInfo, db::ReadTransaction &reader) {
   if (unitInfo.isInvalid())
     return false;
@@ -99,6 +107,9 @@ bool FileVisibilityChecker::isUnitVisible(const db::UnitInfo &unitInfo, db::Read
 
   if (!UseExplicitOutputUnits && VisibleMainFiles.empty())
     return true; // If not using main file 'visibility' feature, then assume all files visible.
+
+  if (UseExplicitOutputUnits && !FilterUnitsByOutputPaths)
+    return true;
 
   if (unitInfo.HasMainFile) {
     return visibleCheck(unitInfo);
