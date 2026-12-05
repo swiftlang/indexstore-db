@@ -43,6 +43,8 @@ class FileVisibilityChecker {
 
   std::unordered_set<db::IDCode> OutUnitFiles;
   bool UseExplicitOutputUnits;
+  /// With explicit output units, whether only units whose output paths are added are visible.
+  bool FilterUnitsByOutputPaths = true;
 
 public:
   FileVisibilityChecker(db::DatabaseRef dbase,
@@ -54,6 +56,7 @@ public:
 
   void addUnitOutFilePaths(ArrayRef<StringRef> filePaths);
   void removeUnitOutFilePaths(ArrayRef<StringRef> filePaths);
+  void setFilterUnitsByOutputPaths(bool filter);
 
   bool isUnitVisible(const db::UnitInfo &unitInfo, db::ReadTransaction &reader);
 };
