@@ -215,6 +215,14 @@ public final class IndexStoreDB {
     return indexstoredb_index_remove_unit_out_file_paths(impl, cPaths, cPaths.count, waitForProcessing)
   }
 
+  /// Set whether only units whose output paths are added are visible, which is the default. When `false`, every unit
+  /// in the database is visible, for example to answer queries from a previous session's units before the output
+  /// paths are known. Units are still only imported once their output paths are added.
+  /// Only has an effect if `useExplicitOutputUnits` was set to true at initialization.
+  public func setFilterUnitsByOutputPaths(_ filter: Bool) {
+    indexstoredb_index_set_filter_units_by_output_paths(impl, filter)
+  }
+
   /// Invoke `body` with every occurrence of `usr` in one of the specified roles.
   ///
   /// Stop iteration if `body` returns `false`.

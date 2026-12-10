@@ -1061,6 +1061,56 @@ final class IndexTests: XCTestCase {
     )
   }
 
+  func testFilterUnitsByOutputPaths() throws {
+    guard let ws = try staticTibsTestWorkspace(name: "MixedLangTarget", useExplicitOutputUnits: true) else { return }
+    try ws.builder.build()
+
+    let databasePath = ws.tmpDir.appendingPathComponent("reopened-db", isDirectory: true).path
+    let indexOutputPaths = ws.builder.indexOutputPaths.map { $0.path }
+    let ddecl = Symbol(usr: "c:@S@D", name: "D", kind: .class, language: .cxx)
+    let allOccs = [
+      ddecl.at(ws.testLoc("D:def"), roles: .definition, symbolProvider: .clang),
+      ddecl.at(ws.testLoc("D:ref"), roles: .reference, symbolProvider: .clang),
+      ddecl.at(ws.testLoc("D:ref:e.mm"), roles: .reference, symbolProvider: .clang),
+    ]
+
+    func openIndex() throws -> IndexStoreDB {
+      return try IndexStoreDB(
+        storePath: ws.builder.indexstore.path,
+        databasePath: databasePath,
+        library: ws.libIndexStore,
+        useExplicitOutputUnits: true,
+        listenToUnitEvents: false
+      )
+    }
+
+    // Import every unit, then close the index so that the database is saved.
+    do {
+      let index = try openIndex()
+      index.addUnitOutFilePaths(indexOutputPaths, waitForProcessing: true)
+      checkOccurrences(index.occurrences(ofUSR: ddecl.usr, roles: .all), expected: allOccs)
+    }
+
+    // By default, units in the database are hidden until their output paths are added.
+    do {
+      let index = try openIndex()
+      XCTAssertEqual(index.occurrences(ofUSR: ddecl.usr, roles: .all).count, 0)
+    }
+
+    // Without filtering, every unit in the database is visible, whatever output paths are added.
+    let index = try openIndex()
+    index.setFilterUnitsByOutputPaths(false)
+    checkOccurrences(index.occurrences(ofUSR: ddecl.usr, roles: .all), expected: allOccs)
+    index.addUnitOutFilePaths(indexOutputPaths.filter { !$0.hasSuffix("-e.mm.o") }, waitForProcessing: true)
+    checkOccurrences(index.occurrences(ofUSR: ddecl.usr, roles: .all), expected: allOccs)
+
+    // With filtering, only units whose output paths are added are visible.
+    index.setFilterUnitsByOutputPaths(true)
+    checkOccurrences(index.occurrences(ofUSR: ddecl.usr, roles: .all), expected: Array(allOccs.prefix(2)))
+    index.removeUnitOutFilePaths(indexOutputPaths, waitForProcessing: true)
+    XCTAssertEqual(index.occurrences(ofUSR: ddecl.usr, roles: .all).count, 0)
+  }
+
   func testSymbolsInFileC() throws {
     guard let ws = try staticTibsTestWorkspace(name: "CProject") else { return }
     try ws.buildAndIndex()

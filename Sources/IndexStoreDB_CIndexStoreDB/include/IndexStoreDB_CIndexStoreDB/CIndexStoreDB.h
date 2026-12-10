@@ -336,6 +336,12 @@ indexstoredb_index_remove_unit_out_file_paths(_Nonnull indexstoredb_index_t inde
                                               size_t count,
                                               bool waitForProcessing);
 
+/// Set whether only units whose output paths are added are visible, which is the default. When off, every unit in the
+/// database is visible; units are still only imported once their output paths are added.
+/// Only has an effect if `useExplicitOutputUnits` was set to true for `indexstoredb_index_create`.
+INDEXSTOREDB_PUBLIC void
+indexstoredb_index_set_filter_units_by_output_paths(_Nonnull indexstoredb_index_t index, bool filter);
+
 INDEXSTOREDB_PUBLIC
 indexstoredb_delegate_event_kind_t
 indexstoredb_delegate_event_get_kind(_Nonnull indexstoredb_delegate_event_t);
