@@ -281,6 +281,11 @@ void indexstoredb_index_remove_unit_out_file_paths(indexstoredb_index_t index,
   return obj->value->removeUnitOutFilePaths(strVec, waitForProcessing);
 }
 
+void indexstoredb_index_set_filter_units_by_output_paths(indexstoredb_index_t index, bool filter) {
+  auto obj = (Object<std::shared_ptr<IndexSystem>> *)index;
+  return obj->value->setFilterUnitsByOutputPaths(filter);
+}
+
 indexstoredb_delegate_event_kind_t
 indexstoredb_delegate_event_get_kind(indexstoredb_delegate_event_t event) {
   return reinterpret_cast<DelegateEvent *>(event)->kind;

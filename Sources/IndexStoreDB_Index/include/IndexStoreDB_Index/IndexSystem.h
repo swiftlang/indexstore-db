@@ -85,6 +85,11 @@ public:
   /// Only has an effect if `useExplicitOutputUnits` was set to true at initialization.
   void removeUnitOutFilePaths(ArrayRef<StringRef> filePaths, bool waitForProcessing = false);
 
+  /// Set whether only units whose output paths are added are visible, which is the default. When off, every unit in
+  /// the database is visible; units are still only imported once their output paths are added.
+  /// Only has an effect if `useExplicitOutputUnits` was set to true at initialization.
+  void setFilterUnitsByOutputPaths(bool filter);
+
   // FIXME: Accept a list of active main files so that it can remove stale unit
   // files.
   void purgeStaleData();
